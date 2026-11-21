@@ -1,10 +1,8 @@
 # DermAI — Explainable Multimodal Skin Lesion Classification
 
-**AID 427 — New Trends in Data Science | Phase 1**  
-**Egypt–Japan University of Science and Technology (E-JUST)**  
 **Project type:** Reproducible, seven-class dermoscopic image classification and comparative experimental study  
 **Primary dataset:** HAM10000  
-**Project status:** Stages 1–6 conducted and reviewed; Stage 7 analysis and 32/32 checks produced. **Verify the separate Stage 7 Drive publication before submission** (the last source execution log inspected was at its pre-publication gate).  
+**Project status:** Stages 1–6 conducted and reviewed; Stage 7 analysis and 32/32 checks produced. 
 **Final locked model:** `S6_ResNet18_Fusion`  
 **Intended audience:** AID427 teaching staff, evaluators, teammates, and researchers reproducing the experiment.  
 **Clinical status:** Research/education only. **Not** a clinical diagnostic system.
