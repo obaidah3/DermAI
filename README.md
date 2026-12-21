@@ -1,13 +1,16 @@
-# DermAI — Explainable Multimodal Skin Lesion Classification
+# DermAI — Multimodal Skin Lesion Classification and Comparative Learning Study
 
 **Project type:** Reproducible, seven-class dermoscopic image classification and comparative experimental study  
 **Primary dataset:** HAM10000  
-**Project status:** Stages 1–6 conducted and reviewed; Stage 7 analysis and 32/32 checks produced. 
-**Final locked model:** `S6_ResNet18_Fusion`  
+**Project status:** Phase I Stages 1–7 completed; Phase II Parts 1–4 executed and reviewed using versioned candidate evidence. Phase II Parts 1, 3, and 4 retain candidate/review statuses in their audit records; final publication and coursework packaging remain separate tasks.  
+**Phase I selected model:** `S6_ResNet18_Fusion`  
+**Phase II best required neural model:** `MLP_Feedforward_Multimodal` under nested lesion-group CV  
 **Intended audience:** AID427 teaching staff, evaluators, teammates, and researchers reproducing the experiment.  
+**README version:** Consolidated Phase I–II update v2  
+**Last documentation update:** 21 December 2026  
 **Clinical status:** Research/education only. **Not** a clinical diagnostic system.
 
-> **Critical distinction:** The **0.610948** score is mean **development cross-validation macro-F1** for the selected architecture. The **0.678871525** score is its **one-time held-out test macro-F1**. Other models' CV scores **must not** be portrayed as scores on that final test set.
+> **Critical distinction:** Phase I's **0.610948** is mean development-CV macro-F1 for `S6_ResNet18_Fusion`; **0.678871525** is that Phase I model's one-time 2,000-image locked-test macro-F1. Phase II's best neural mean nested-CV macro-F1 is **0.523685** on 6,447 development images, with pooled OOF macro-F1 **0.525582**. These are different experiments and cohorts; do not compare Phase II OOF scores against the Phase I final-test score as if they were matched test results.
 
 ---
 
@@ -57,6 +60,15 @@ DermAI studies seven-way classification of dermoscopic lesions using a traceable
 | Final test accuracy | **0.814** (81.40%) |
 | Final test balanced accuracy | **0.7016243179197797** |
 | Final test macro one-vs-rest ROC-AUC | **0.960495135584334** |
+| Phase II Part 1 clustering sample | 3,000 development observations; two representation tracks |
+| Best Part 1 model-assisted clustering | Average-linkage Agglomerative; ARI **0.659568**, NMI **0.419745**, Silhouette **0.525844** |
+| Part 1 DBSCAN model-assisted track | 4 clusters; 959/3,000 noise points; coverage **68.03%** |
+| Phase II Part 3 nested-CV cohort | 6,447 images, 4,781 lesion groups; previously inspected 1,568-row Phase II V1 holdout excluded |
+| Phase II Part 3 protocol | Nested 5-fold `StratifiedGroupKFold`; 3 inner grouped folds per outer-training partition |
+| Best required Phase II neural model | Feedforward multimodal MLP; mean fold Macro-F1 **0.523685 ± 0.021894** |
+| Phase II Part 3 pooled OOF Macro-F1 | **0.525582** (6,447 images) |
+| Phase II Part 4 audit | 17/17 checks; metrics recomputed from saved OOF predictions; no retraining |
+| Updated IEEE manuscript | 16-page Phase I–II PDF; final author/TA/template review still required |
 
 **What this project establishes:** Within its particular lesion-disjoint training/CV protocol, **partial CNN fine-tuning and image–metadata fusion improved mean macro-F1 over the frozen-feature SVM baseline**. It does **not** establish clinical reliability, patient-level independence, or a controlled final-test comparison for every baseline.
 
@@ -67,6 +79,8 @@ DermAI studies seven-way classification of dermoscopic lesions using a traceable
 - Does adding age, sex, and anatomical localization improve development performance relative to image-only models?
 - Under the chosen fixed compute budget, does weighted focal loss improve upon weighted cross-entropy?
 - Which diagnosis categories are most often confused, and how much uncertainty remains in the fixed held-out sample?
+- How do K-Means, Agglomerative, Fuzzy C-Means, SOM and DBSCAN behave under frozen-image and model-assisted probability representations?
+- How do Feedforward/Feedback MLP, RBF Neural Network, LVQ and ANFIS compare under nested lesion-group CV, with PSO confined to inner training folds?
 
 ### Scope boundaries
 
@@ -96,7 +110,10 @@ Dermoscopic images include visually similar lesion categories and strong class i
 - Filter/wrapper/embedded/metaheuristic feature-selection comparisons.
 - Group-aware CV results for fine-tuned CNNs and multimodal fusion.
 - Locked final model, test predictions, test metrics, confusion and ROC analyses.
-- Technical report, related-work comparison, grading-sheet mapping, and an **IEEE manuscript draft**.
+- Phase II clustering assignments, composition/purity summaries, metrics, FCM tuning and DBSCAN search outputs.
+- Phase II nested-CV neural-model results, pooled OOF predictions, per-class reports, confusion matrices, PSO histories and audit files.
+- Part 4 reconciled evaluation metrics, 500-replicate lesion-cluster bootstrap intervals, ROC/confusion figures and QA evidence.
+- Comprehensive Phase I–II technical report, updated 16-page IEEE-style research-paper PDF/DOCX, and a separate related-work comparison CSV.
 
 ---
 
@@ -205,8 +222,19 @@ SVD, nonlinear)  wrappers,          + focal-loss ablation
              ONE held-out test on 2,000 images
                       |
                       v
-Stage 7: Read-only analysis of SAVED test predictions,
+Stage 7: Read-only analysis of SAVED Phase-I test predictions,
          confidence intervals, related work, technical reporting
+
+PHASE II (separate development experiments; do not reopen the Phase-I test)
+       |
+       +--> Part 1: five clustering methods on 3,000 development observations
+       |
+       +--> Part 2: reuse the already completed Stage 4 nonlinear-reduction evidence
+       |
+       +--> Part 3: nested 5-fold lesion-group CV on 6,447 rows;
+       |            PSO/selection confined to 3 inner folds
+       |
+       +--> Part 4: read-only metric reconciliation from saved OOF predictions
 ```
 
 ### 4.2 Group-aware validation
@@ -256,6 +284,10 @@ The test has now been **used**. Reopening it to modify the model, thresholds, or
 | S6 development | Five modeling variants, one classical + four CNN | 25 grouped CV fits, OOF probabilities, QA | 5 matched folds; **no test** |
 | S6 final | Single locked model and single test | Model weights, transformer, predictions, metrics | **2,000-image held-out test once** |
 | S7 | Reconcile metrics; seven-class/error/ROC/CI analysis; literature; report | 24 candidate artifacts | **Read-only analysis**; no new training/test inference |
+| P2-1 | K-Means, Agglomerative, Fuzzy C-Means, SOM, DBSCAN | 3,000-observation clustering study; assignments, metrics, tuning and audit | Frozen-image PCA50 and supervised OOF-Hellinger (model-assisted) tracks |
+| P2-2 | Reuse the eight requested nonlinear reduction methods | Existing Stage 4 methods/plots/coverage | No redundant rerun; Phase I Stage 4 evidence is reused |
+| P2-3 | Feedforward/Feedback MLP, RBF-NN, LVQ1, ANFIS; PSO for RBF/LVQ | Nested-CV folds, OOF predictions, per-class reports, confusion/ROC, tuning histories | 5 outer grouped folds; 3 inner grouped folds; 6 models including RBF-SVM reference |
+| P2-4 | Recompute metrics, reconcile fold/pooled values, bootstrap, figures | Evaluation tables, 500-replicate lesion bootstrap, 17-check audit | Read-only; no retraining and no holdout scoring |
 
 **FR** = feature reduction/dimensionality reduction; **FS** = feature selection; **OOF** = out-of-fold predictions.
 
@@ -463,8 +495,8 @@ This stage does **not** fit a model and does **not** re-run final test inference
 - Seven one-vs-rest ROC curves.
 - **1,000 requested lesion-cluster bootstrap resamples** for descriptive 95% uncertainty intervals of macro-F1, accuracy and balanced accuracy (resampling by `lesion_id`, rejecting draws missing a class).
 - Controlled cross-stage development CV table, distinct from the single-model final test table.
-- Six-source related-work table, official course marking-sheet mapping and a detailed technical report.
-- An **IEEE research manuscript DRAFT**; it is **not** confirmed to be an IEEE-formatted article of at least 15 pages.
+- Original six-source related-work table, official Phase I marking-sheet mapping and technical-report draft.
+- An original Stage 7 **IEEE research manuscript DRAFT**; that original Stage 7 draft is distinct from the later updated 16-page Phase I–II IEEE manuscript listed in Section 13.
 
 **Observed from last supplied Stage 7 execution export:** **32/32 QA**, **24 local candidate artifacts**, human-review gate completed, Drive publication **not yet shown**. The official publishing step is a separate opt-in Section 14. A reviewer should inspect the figures and the following publication acknowledgment before describing Stage 7 as archived:
 
@@ -474,6 +506,151 @@ Number of published files: 24
 ```
 
 Publication folder, **once verified**: `Stage7/Complete_FinalAnalysisResearchDocumentation/`.
+
+### Phase II — Parts 1–4
+
+Phase II extends the same HAM10000 project. Its outputs are stored separately from Phase I and must not overwrite or be merged into the original Stage 1–7 artifacts.
+
+#### Part 1 — Clustering Methods
+
+**Required methods:** K-Means, Hierarchical Agglomerative Clustering, Fuzzy C-Means, Self-Organizing Map (SOM), and DBSCAN.
+
+A 3,000-observation development sample was evaluated in two representation tracks:
+
+1. **Frozen-image reference:** ResNet-18 features reduced to PCA-50. This is the less task-adapted visual representation and provides the comparison needed to understand how representation geometry affects clustering.
+2. **Model-assisted representation:** Stage 6 out-of-fold class probabilities converted to a Hellinger representation (`Stage6_OOF_Hellinger`). This representation is derived from supervised classifier outputs. The clustering algorithms do not receive the `dx` labels as fit targets, but the representation itself contains task information learned from labelled training folds. It must therefore be described as **model-assisted clustering**, not pure label-free discovery.
+
+Diagnosis labels are used only after clustering to calculate external agreement metrics (ARI and NMI). Silhouette, Davies–Bouldin and Calinski–Harabasz are internal metrics. For DBSCAN, coverage and noise ratio must be reported together with metrics calculated on non-noise observations.
+
+**Frozen-image PCA-50 reference results:**
+
+| Method | Clusters | Silhouette | ARI (all) | NMI (all) | Coverage |
+|---|---:|---:|---:|---:|---:|
+| K-Means | 7 | 0.085743 | 0.028459 | 0.099329 | 100% |
+| Agglomerative (Ward) | 7 | 0.048190 | 0.056153 | 0.094732 | 100% |
+| Fuzzy C-Means | 5 | 0.092974 | 0.049240 | 0.083100 | 100% |
+| SOM BMU cells | 49 | 0.041464 | 0.008755 | 0.115218 | 100% |
+| SOM 7 macro-clusters | 7 | 0.083938 | 0.023682 | 0.096922 | 100% |
+| DBSCAN | No valid multi-cluster solution | N/A | 0.000000 | 0.000000 | 0% |
+
+**Model-assisted Stage6 OOF-Hellinger results:**
+
+| Method | Clusters | Silhouette | ARI (all) | NMI (all) | Coverage |
+|---|---:|---:|---:|---:|---:|
+| K-Means | 7 | 0.468112 | 0.430691 | 0.368497 | 100% |
+| Agglomerative (average linkage) | 7 | **0.525844** | **0.659568** | **0.419745** | 100% |
+| Fuzzy C-Means | 7 | 0.442943 | 0.409920 | 0.348215 | 100% |
+| SOM BMU cells | 49 | 0.189858 | 0.049366 | 0.241302 | 100% |
+| SOM 7 macro-clusters | 7 | 0.519784 | 0.510341 | 0.368699 | 100% |
+| DBSCAN | 4 | 0.756896* | 0.437238 | 0.334234 | 68.03% |
+
+`*` DBSCAN Silhouette is conditional on the 2,041 non-noise observations; it must not be compared as if all 3,000 observations were clustered. DBSCAN marked **959/3,000 (31.97%)** observations as noise. On non-noise observations only, ARI was **0.620293** and NMI was **0.583851**. Its all-sample ARI/NMI remain the appropriate overall external comparison when unassigned points are retained as a separate label.
+
+Additional diagnostics:
+
+- Fuzzy C-Means: fuzzifier `m=1.3`, fuzzy partition coefficient **0.877982**, mean maximum membership **0.912847**, mean membership entropy **0.235950**.
+- SOM: quantization error **0.121831**, topographic error **0.037333**, **36,000** iterations. The 49 BMU cells and the derived seven macro-clusters are separate outputs and must not be conflated.
+- Agglomerative selected average linkage by internal silhouette in the model-assisted representation; Ward was the corresponding frozen-image reference.
+- The earlier Stage 4 exploratory K-Means visualization on 435 class-enriched lesions is retained as Phase I evidence. It is not the same sample or experiment as this 3,000-observation Phase II comparison.
+
+**Interpretation:** Average-linkage Agglomerative obtained the highest all-sample ARI in the model-assisted track. The much lower ARI/NMI values in the frozen-image PCA-50 track show that representation choice materially changes clustering. The stronger Hellinger results do not demonstrate that a purely unsupervised algorithm independently discovered diagnoses, because the Hellinger representation comes from supervised out-of-fold predictions.
+
+Candidate evidence folder: `DermAI/Phase2/Part1_Clustering_Refinement_v2/`. Key outputs include `v2_cluster_assignments.csv`, `v2_clustering_metrics.csv`, `v2_cluster_class_composition.csv`, `v2_cluster_purity_summary.csv`, `v2_fcm_tuning.csv`, `v2_dbscan_search.csv`, `v2_config.json`, `v2_audit.json`, and UMAP figures. The user-confirmed Drive inventory showed these files present; the run remains a candidate pending review rather than a claim of TA approval.
+
+#### Part 2 — Nonlinear Dimensionality Reduction
+
+Phase II requires Kernel PCA, SNE, t-SNE, UMAP, metric and non-metric MDS, Isomap, and LLE. These methods were already implemented in Phase I Stage 4 as part of the eleven-method dimensionality-reduction study (PCA, LDA, SVD plus the eight nonlinear methods). Phase II therefore **reuses the Stage 4 methods, plots, coverage table, metrics and audit evidence** rather than re-running the same transformations without a new scientific question.
+
+| Phase II requested method | Existing evidence |
+|---|---|
+| Kernel PCA | Stage 4 KernelPCA |
+| SNE | Stage 4 SNE (separate from t-SNE) |
+| t-SNE | Stage 4 t-SNE |
+| UMAP | Stage 4 UMAP |
+| Metric MDS | Stage 4 metric MDS |
+| Non-Metric MDS | Stage 4 nonmetric MDS |
+| Isomap | Stage 4 Isomap |
+| LLE | Stage 4 Locally Linear Embedding |
+
+The existing Stage 4 work also contains the linear methods required in Phase I. No new Phase II standalone reduction run is claimed.
+
+#### Part 3 — Neural Model Implementation and Hyperparameter Optimization
+
+Part 3 compares the required neural model families and a classical reference using the approved Phase I training partition and frozen ResNet-18 embeddings plus fold-fitted metadata.
+
+**V3.1 evaluation protocol:**
+
+- Source: the approved 8,015-row Phase I TRAIN partition and aligned ResNet-18 embeddings.
+- The deterministic Phase II V1 split was reconstructed. The previously inspected 20% subset (**1,568 rows**) was excluded from V3.1. Only the remaining **6,447 development images / 4,781 lesion groups** were used.
+- Nested **5-fold `StratifiedGroupKFold`** formed the outer estimate; all **3 inner grouped folds** were used for hyperparameter/model selection within each outer-training partition.
+- PSO tuning occurred separately inside each outer fold. No outer validation labels were used for tuning.
+- The Phase I locked 2,000-image test was **never loaded**.
+- Each development image received one pooled out-of-fold prediction per model.
+- Checkpointing saved completed outer folds to Drive; the run tag and signature are stored in the configuration.
+
+**Models:**
+
+| Model | Implementation |
+|---|---|
+| Feedforward MLP | Multimodal ResNet-18 embedding + metadata branch; inner selection among four configurations |
+| Feedback MLP | GRU-style recurrent hidden-state refinement of static embeddings; not a time-series forecasting model |
+| RBF Neural Network | Gaussian radial-basis activations; MiniBatchKMeans centers; class-weighted multi-output Ridge output; row-wise softmax; PSO tuning |
+| LVQ | LVQ1 competitive learning; balanced sampling, finite-value checks and PSO over PCA dimension, prototypes, learning rate and epochs |
+| ANFIS | First-order Sugeno ANFIS, two Gaussian membership functions per input, `2^d` rules, input dimension selected from 3–6 |
+| RBF-SVM reference | Multimodal class-balanced RBF-SVM; reference only, not the RBF Neural Network |
+
+PSO used **8 particles × 6 iterations**. RBF and LVQ tuning evaluated all three inner folds; the MLP and ANFIS architecture/epoch choices were also made within inner grouped validation. For the RBF-SVM reference, the saved scores are softmax-normalized decision scores; they are **not calibrated probabilities**.
+
+**Mean outer-fold results (mean ± standard deviation):**
+
+| Model | Macro-F1 | Accuracy | Macro precision | Macro recall | Macro OvR AUC |
+|---|---:|---:|---:|---:|---:|
+| Feedforward multimodal MLP | **0.523685 ± 0.021894** | 0.763432 | 0.531158 | 0.529520 | 0.907327 |
+| RBF-SVM multimodal reference | 0.515138 ± 0.023607 | 0.732114 | 0.578222 | 0.514205 | 0.872670 |
+| Feedback GRU-style MLP | 0.506968 ± 0.016629 | 0.752953 | 0.510194 | 0.517344 | 0.895963 |
+| RBF Neural Network + PSO | 0.423932 ± 0.023774 | 0.620068 | 0.390107 | 0.585120 | 0.881076 |
+| LVQ1 + PSO | 0.338719 ± 0.061255 | 0.610431 | 0.353790 | 0.396169 | 0.794549 |
+| ANFIS (Sugeno) | 0.282754 ± 0.047261 | 0.660645 | 0.279190 | 0.294428 | 0.785421 |
+
+The feedforward MLP is the strongest **required neural model** in this nested-CV run. Its mean-fold Macro-F1 exceeds the RBF-SVM reference by **0.008547** only. The lesion-bootstrap intervals overlap (MLP **0.494364–0.549485**; RBF-SVM **0.486822–0.543963**), so no statistically established superiority is claimed.
+
+The pooled OOF metrics differ slightly from the unweighted mean of fold metrics because the pooled score is recomputed across all 6,447 predictions:
+
+| Model | Pooled OOF Macro-F1 | Accuracy | Macro OvR AUC |
+|---|---:|---:|---:|
+| Feedforward multimodal MLP | **0.525582** | 0.763456 | 0.903503 |
+| RBF-SVM reference | 0.518299 | 0.732123 | 0.870917 |
+| Feedback GRU-style MLP | 0.511412 | 0.752908 | 0.889375 |
+| RBF Neural Network + PSO | 0.426178 | 0.619978 | 0.881490 |
+| LVQ1 + PSO | 0.338309 | 0.610051 | 0.728284 |
+| ANFIS (Sugeno) | 0.293366 | 0.660772 | 0.756343 |
+
+**Overfitting and class-level observations:**
+
+- Feedforward MLP mean training Macro-F1 was **0.951068**, against mean validation Macro-F1 **0.523685** (gap **0.427383**): a strong overfitting signal.
+- Feedback GRU-style MLP gap was **0.391251**; RBF-SVM reference gap was **0.382897**.
+- RBF Neural Network and LVQ had smaller gaps (**0.080229** and **0.096194**) but lower absolute Macro-F1.
+- ANFIS had low training and validation Macro-F1 (**0.318028** and **0.282754**), consistent with underfitting in this configuration.
+- For the feedforward MLP, per-class F1 was: `akiec` **0.3301**, `bcc` **0.5702**, `bkl` **0.5800**, `df` **0.2901**, `mel` **0.4663**, `nv` **0.8931**, `vasc` **0.5492**. The `df` recall was **0.2436**, illustrating the remaining minority-class difficulty.
+- ANFIS had zero recall for `df` in this pooled OOF evaluation. This is reported as a weakness, not hidden by its overall accuracy.
+
+Part 3 V3.1 audit recorded **17/17 checks passed** and finite normalized OOF probabilities for all six models. Its status remains `V3_1_NESTED_CV_CANDIDATE_PENDING_REVIEW`; QA success validates structural checks, not high model quality or TA approval.
+
+#### Part 4 — Model Evaluation and Final Reconciliation
+
+Part 4 is a **read-only** evaluation of the saved V3.1 OOF predictions. It performs no model retraining, no new inference, and no holdout scoring.
+
+- Recomputed accuracy, error rate, macro precision, macro recall, macro-F1, weighted-F1 and macro OvR ROC-AUC.
+- Reconciled pooled OOF metrics with the five outer-fold summary.
+- Produced per-class metrics, raw and row-normalized confusion matrices, ROC curves, fold summaries, overfitting diagnostics and directional error tables.
+- Computed **500 lesion-cluster bootstrap replicates** for descriptive uncertainty intervals.
+- Verified the V3.1 source artifact hashes and data/lesion split consistency.
+- Part 4 audit: **17/17 checks passed**; status `PART4_MODEL_EVALUATION_CANDIDATE_PENDING_REVIEW`.
+
+For the best neural model, the pooled OOF lesion-bootstrap 95% interval for Macro-F1 was **0.494364–0.549485**. The corresponding RBF-SVM reference interval was **0.486822–0.543963**. These are descriptive intervals on this development cohort, not external-validation intervals and not a formal paired significance test.
+
+The original Phase II V1 20% holdout had already been inspected before V3.1; it is deliberately excluded from the V3.1 tuning and scoring. Part 4 does not report a fresh independent Phase II test score. The Phase I locked 2,000-image test was not loaded.
+
 
 ---
 
@@ -521,6 +698,19 @@ Publication folder, **once verified**: `Stage7/Complete_FinalAnalysisResearchDoc
 | Random seed | 42 (fold training uses seeded fold offsets) |
 
 These are the **tested settings**, not an exhaustive search for the best architecture or a claim of complete end-to-end training of all pretrained network layers. The final model must be reproduced using the locked configuration and original source notebook, not approximate defaults.
+
+### 7.3 Phase II neural-model configurations
+
+| Component | Recorded V3.1 configuration | Validation boundary |
+|---|---|---|
+| Input | Frozen 512D ResNet-18 embeddings + age/sex/localization metadata | Metadata transforms fit within the relevant fold |
+| MLP selection | Four configurations; dropout, weight decay, class-weight exponent and label smoothing varied | All 3 inner group folds inside each outer-training fold |
+| Feedback model | GRU-style state refinement over static embeddings | Inner grouped validation; not sequence forecasting |
+| RBF-NN | Gaussian centers, width scale and Ridge penalty; class-weighted multi-output Ridge output | PSO 8 particles × 6 iterations; all 3 inner folds |
+| LVQ1 | PCA dimension, 1–5 prototypes/class, learning rate and 8–30 epochs searched | PSO 8 particles × 6 iterations; all 3 inner folds; finite-value gates |
+| ANFIS | First-order Sugeno; two Gaussian MFs/input; `2^d` rules; `d=3..6` | Inner group validation chooses input dimension/epoch policy |
+| RBF-SVM reference | Fixed `C=1`, class-balanced RBF-SVM; softmax-normalized decision scores | Reference model; scores not probability-calibrated |
+| Outer estimate | 5-fold `StratifiedGroupKFold` | One OOF prediction per development image |
 
 ---
 
@@ -580,6 +770,34 @@ Scores are rounded here except for the S6 locked-model 0.610948 mean. For full p
 - Test macro-F1 exceeded mean development-CV macro-F1, but these are **different cohorts**. Their difference does not prove or quantify improved out-of-distribution generalization.
 - **No held-out S3/S4/S5 scores were reported.** The S3 0.5160 and S6 0.6789 numbers must **never** appear in a table labeled “final test model-vs-model gain.”
 
+
+### 8.4 Phase II clustering comparison
+
+Phase II Part 1 evaluated both a frozen-image PCA-50 representation and a model-assisted Stage6 OOF-Hellinger representation. The principal findings are:
+
+- Average-linkage Agglomerative achieved the highest all-sample ARI (**0.659568**) and NMI (**0.419745**) in the model-assisted track.
+- SOM's seven-macro-cluster output reached ARI **0.510341** and NMI **0.368699**; its 49 BMU cells are a separate, higher-cardinality representation.
+- Fuzzy C-Means achieved FPC **0.877982** and mean maximum membership **0.912847** in the model-assisted representation.
+- DBSCAN formed four clusters but marked **31.97%** of observations as noise. Its non-noise Silhouette (**0.756896**) is conditional on the 68.03% coverage and must be read with the noise ratio.
+- The frozen-image PCA-50 track was materially weaker; DBSCAN did not find a valid multi-cluster solution there.
+
+These results are specific to the two tested representations, 3,000-observation sample, preprocessing, and parameter search. They do not establish that model-assisted clustering is label-free or that the selected hyperparameters are globally optimal.
+
+### 8.5 Phase II nested-CV model comparison
+
+The primary V3.1 score is the **mean of the five outer-fold Macro-F1 values**. The pooled OOF score is also reported, but it is a different aggregation of the same 6,447 out-of-fold predictions. See the tables in Section 6 for both.
+
+The feedforward multimodal MLP is the best required neural implementation by mean outer-fold Macro-F1 (**0.523685 ± 0.021894**). The RBF-SVM reference is close (**0.515138 ± 0.023607**). The observed mean difference (**0.008547**) is descriptive, and the overlapping lesion-bootstrap intervals do not support a claim of statistically confirmed superiority.
+
+The required RBF Neural Network, LVQ1 and ANFIS models were implemented and evaluated, but their Macro-F1 values were lower in this run. Their inclusion demonstrates method implementation and provides a comparative result; it does not imply that every required architecture achieved competitive predictive quality.
+
+### 8.6 Phase II uncertainty and evaluation boundary
+
+Part 4 used 500 lesion-cluster bootstrap replicates on pooled OOF predictions. It produced descriptive 95% intervals for all six models. These intervals quantify resampling variation conditional on the evaluated development observations and grouping, not external generalization, patient-level independence, or model-selection uncertainty.
+
+No Phase II final independent test score is reported. The previously inspected Phase II V1 20% holdout was excluded from V3.1, and the Phase I 2,000-image locked test was not loaded. The Phase I locked score remains a historical result for `S6_ResNet18_Fusion`, not a validation result for the Phase II MLP/RBF/LVQ/ANFIS models.
+
+
 ---
 
 ## 9. Final test: interpretation and error analysis
@@ -630,6 +848,8 @@ These intervals reflect conditional variability in this fixed sample. They **do 
 3. **Third:** Overall accuracy, balanced accuracy and macro precision/weighted F1.
 4. **Fourth:** Per-class and macro OvR ROC-AUC as discrimination evidence, not a substitute for threshold/clinical analysis.
 5. **Finally:** Discuss uncertainty, overfitting indicators, cohort differences and external validity.
+6. For Phase II, report nested outer-fold means and pooled OOF metrics separately; do not label either as an independent test result.
+7. For model-assisted clustering, disclose that the Hellinger representation comes from supervised OOF class probabilities. Report all-sample ARI/NMI and DBSCAN coverage/noise alongside conditional non-noise metrics.
 
 ---
 
@@ -731,14 +951,47 @@ DermAI/
     │       │   └── stage6_final_test_report.md
     │       └── _UnapprovedDevelopmentCVCheckpoints_v1/  # Optional
     └── Stage7/
-        └── Complete_FinalAnalysisResearchDocumentation/    # VERIFY PUBLICATION
+        └── Complete_FinalAnalysisResearchDocumentation/    # Local QA: 32/32; verify Drive publication separately
             ├── stage7_audit.json
             ├── stage7_final_technical_report.md
             ├── stage7_ieee_research_manuscript_DRAFT.md
             ├── stage7_final_per_class_metrics.csv
             ├── stage7_final_confusion_counts.csv
             ├── stage7_lesion_bootstrap_ci.csv
-            └── [remaining 18 published files, if Section 14 succeeded]
+            └── [remaining Stage 7 analysis artifacts]
+
+DermAI/
+└── Phase2/
+    ├── Part1_Clustering_Refinement_v2/
+    │   ├── v2_cluster_assignments.csv
+    │   ├── v2_clustering_metrics.csv
+    │   ├── v2_cluster_class_composition.csv
+    │   ├── v2_cluster_purity_summary.csv
+    │   ├── v2_fcm_tuning.csv
+    │   ├── v2_dbscan_search.csv
+    │   ├── v2_config.json
+    │   └── v2_audit.json
+    ├── Part2_NonlinearReduction/
+    │   └── [reuses Phase I Stage4 evidence; no duplicate run claimed]
+    ├── Part3_Neural_Models_Refinement_v3_1/
+    │   ├── part3_v3_1_nested_cv_summary.csv
+    │   ├── part3_v3_1_pooled_oof_metrics.csv
+    │   ├── part3_v3_1_oof_predictions.csv
+    │   ├── part3_v3_1_per_class_metrics.csv
+    │   ├── part3_v3_1_overfitting_diagnostics.csv
+    │   ├── part3_v3_1_nested_tuning_history.csv
+    │   ├── part3_v3_1_pso_convergence.csv
+    │   ├── part3_v3_1_config.json
+    │   └── part3_v3_1_audit.json
+    └── Part4_Model_Evaluation/
+        ├── part4_pooled_oof_metrics_recomputed.csv
+        ├── part4_nested_cv_summary_reconciled.csv
+        ├── part4_per_class_metrics.csv
+        ├── part4_lesion_cluster_bootstrap_ci.csv
+        ├── part4_confusion_matrices.png
+        ├── part4_oof_roc_curves.png
+        ├── part4_audit.json
+        └── [remaining reconciliation artifacts]
 ```
 
 This is a **logical map, not an exhaustive file listing** of every stage. The true inventory is the directory contents plus each approved audit manifest; never assume the presence of a file solely because it is depicted above.
@@ -809,7 +1062,15 @@ for folder, audit_name in checks:
 | Final individual predictions | `FinalLockedTest_v1/stage6_final_test_predictions.csv` |
 | Final per-class/error/CI tables | Published Stage 7 output CSVs |
 | Stage 7 technical report | `stage7_final_technical_report.md` |
-| IEEE bonus manuscript (draft) | `stage7_ieee_research_manuscript_DRAFT.md` |
+| Phase II clustering results | `Phase2/Part1_Clustering_Refinement_v2/v2_clustering_metrics.csv` |
+| Phase II clustering assignments | `Phase2/Part1_Clustering_Refinement_v2/v2_cluster_assignments.csv` |
+| Phase II neural CV summary | `Phase2/Part3_Neural_Models_Refinement_v3_1/part3_v3_1_nested_cv_summary.csv` |
+| Phase II pooled OOF metrics | `Phase2/Part3_Neural_Models_Refinement_v3_1/part3_v3_1_pooled_oof_metrics.csv` |
+| Phase II tuning history | `Phase2/Part3_Neural_Models_Refinement_v3_1/part3_v3_1_nested_tuning_history.csv` |
+| Phase II evaluation audit | `Phase2/Part4_Model_Evaluation/part4_audit.json` |
+| Phase II per-class/bootstrap metrics | `part4_per_class_metrics.csv`, `part4_lesion_cluster_bootstrap_ci.csv` |
+| Updated IEEE bonus manuscript | `DermAI_Updated_IEEE_Research_Paper_Phase_I_II.pdf` and `.docx` |
+| Related-work comparison matrix | `DermAI_Related_Work_Comparison.csv` |
 
 ---
 
@@ -848,7 +1109,11 @@ for folder, audit_name in checks:
 | S5 | Run FS studies | 35 full + 18 compact outer fits, 27/27 checks |
 | S6 dev | Run five experiments | 25 CV fits, source checks, approved development artifacts |
 | S6 locked test | **Do not run again** | Read the already-published lock, weights, results and predictions |
-| S7 | Read published predictions, build report | 32/32 QA, 24 candidates, then separate verified publication |
+| S7 | Read published Phase-I predictions, build report | 32/32 local QA; Drive publication must be separately verified |
+| P2-1 | Run/read clustering V2 candidate | Two representation tracks; 5 algorithms; 3,000 observations; inspect `v2_audit.json` |
+| P2-2 | Reuse Stage 4 nonlinear-reduction evidence | Map all eight nonlinear methods to Stage 4 outputs; no redundant rerun |
+| P2-3 | Reproduce nested neural comparison only if required | 6,447 rows; 5 outer × 3 inner group folds; resume from version-matched checkpoints |
+| P2-4 | Read-only evaluation reconciliation | 17/17 checks; recomputed OOF metrics; no training or holdout scoring |
 
 **To inspect or reproduce the completed project responsibly:** prefer the archived results and Stage 7 **read-only** analysis. Do **not** rerun the Stage 6 final test gate after inspecting its result. If training is redone for demonstration, label it a separate development experiment and do not treat the original 2,000-image test as fresh.
 
@@ -869,7 +1134,7 @@ Use the existing Stage 7 notebook to check saved predictions, class labels, prob
 
 ---
 
-## 13. Submission package structure
+## 13. Phase I–II submission package structure
 
 The submission-assembly notebook is `DermAI_AID427_Phase1_Download_Submission.ipynb`. Its implementation is in `DermAI_Phase1_Build_Submission_ZIP.py` and is designed to run on Drive **after Stage 7 is published**. It validates Stage 6 development and Stage 7 audit manifests, then creates a ZIP and `MANIFEST_SHA256.csv`.
 
@@ -907,7 +1172,19 @@ DermAI_AID427_Phase1_Submission.zip
 ├── 06_Stage5_Selection/
 ├── 07_EDA_and_Preprocessing/
 ├── 08_Executed_Notebooks/               # Only if .ipynb files reside under Phase1
-└── 09_Cover_Sheet/                       # Only if cover PDF placed under Phase1
+├── 09_Cover_Sheets/                      # Phase I and Phase II official forms
+├── 10_Phase2_Clustering/
+│   └── Part1_Clustering_Refinement_v2/
+├── 11_Phase2_Neural_Models/
+│   └── Part3_Neural_Models_Refinement_v3_1/
+├── 12_Phase2_Evaluation/
+│   └── Part4_Model_Evaluation/
+├── 13_Phase2_Nonlinear_Reduction_Evidence/
+│   └── Reused_Stage4_Evidence/
+├── 14_IEEE_Research_Paper/
+│   ├── DermAI_Updated_IEEE_Research_Paper_Phase_I_II.pdf
+│   ├── DermAI_Updated_IEEE_Research_Paper_Phase_I_II.docx
+│   └── DermAI_Related_Work_Comparison.csv
 ```
 
 **Critical packaging limitation:** The existing packager adds notebooks only if they are actually located under `DermAI/Phase1/`. Notebooks stored elsewhere in Colab or `MyDrive` will **not** be automatically included. Export the **executed** notebooks (with outputs) from Colab and add them before submission. A source-only `.ipynb` is not the same as a notebook containing proof of execution.
@@ -916,16 +1193,19 @@ DermAI_AID427_Phase1_Submission.zip
 
 ### 13.1 Essential deliverables
 
-- [ ] Completed, correctly named **official Phase 1 cover sheet**.
-- [ ] Executed notebooks, in stage order, with visible outputs as requested by the TA.
-- [ ] Final technical report (convert to PDF if that is the instructor's specified format).
-- [ ] Stage 3/4/5/6 development comparison tables and relevant plots.
-- [ ] Stage 6 published locked-test metrics, per-image predictions, and model-lock record.
-- [ ] Stage 7 seven-class precision/recall/F1, confusion counts/normalization and OvR ROC plots.
-- [ ] Stage 7 related-work table and requirement-to-evidence map.
-- [ ] SHA manifest / audits; this `README.md`.
-- [ ] Optional model weights (`.pt`) **only if the evaluator requests trained model deliverables**; by default, the packager omits weights.
-- [ ] Optional IEEE 15-page bonus submission **only once independently completed**.
+- [ ] Official Phase I and Phase II cover sheets, completed with approved team details.
+- [ ] Executed notebooks for each required Phase I and Phase II experiment, with outputs visible where requested.
+- [ ] Comprehensive Phase I–II technical report (`DermAI_Comprehensive_Technical_Report_Phase_I_II.docx` and PDF).
+- [ ] Phase I Stage 3–7 approved metrics, feature-reduction/selection tables, final locked-test files and analysis.
+- [ ] Phase II Part 1 clustering assignments, composition/purity tables, V2 metrics, tuning logs, configuration and audit.
+- [ ] Phase II Part 2 evidence map to the eight nonlinear Stage 4 methods.
+- [ ] Phase II Part 3 V3.1 nested-CV fold metrics, pooled OOF predictions, per-class reports, confusion matrices, PSO histories, configuration and audit.
+- [ ] Phase II Part 4 metric reconciliation, ROC/confusion figures, overfitting diagnostics, lesion bootstrap intervals and audit.
+- [ ] Updated IEEE research paper PDF/DOCX. The current generated PDF is **16 pages**; authorship, final IEEE-template compliance and TA acceptance remain to be checked.
+- [ ] Related-work comparison matrix (`DermAI_Related_Work_Comparison.csv`).
+- [ ] SHA manifests/audits and this updated `README.md`.
+- [ ] 5–10 minute presentation video explaining the idea, implementation, results and limitations.
+- [ ] Optional model weights (`.pt`) only if the evaluator requests trained-model deliverables.
 
 ### 13.2 Do not accidentally submit
 
@@ -938,42 +1218,68 @@ DermAI_AID427_Phase1_Submission.zip
 
 ### 13.3 Official cover sheet requirements
 
-According to the **two-page AID427 Phase 1 cover sheet**:
+**Phase I cover sheet (20 base points + up to 7 optional research-paper bonus points):**
 
-- State the **project name**.
-- Fill team member IDs **ordered by ID**.
-- Type each student's **full name in Arabic**.
-- Provide **handwritten attendance signatures** in the specified field. Other team details are typed, not handwritten.
-- Leave grading/TA sign-off fields to the teaching staff.
-- The sheet provides **20 base points** and **+7 optional bonus** for a separately qualified research paper.
+- Project name.
+- Student IDs ordered by ID.
+- Full names in Arabic, typed (as specified on the Phase I sheet).
+- Handwritten attendance signatures in the designated field.
+- Leave actual grade and TA sign-off fields to teaching staff.
 
-No student names, ID numbers or signatures are fabricated in this README or in any generated forms.
+**Phase II cover sheet:**
+
+- Project name and team information typed; all names in English, as requested by the Phase II instructions.
+- Correct student IDs in ascending order.
+- Attendance signatures handwritten in the designated fields.
+- Attach the cover sheet to a printed project-documentation copy.
+- Submit soft copies of the documents and project implementation.
+- Provide a **5–10 minute** video presenting the idea and implementation.
+- Attend the scheduled lab discussion on time; the cover sheet warns that lateness may incur a grade penalty.
+
+There is a naming-language difference between the two forms (Phase I requests Arabic names; Phase II requests English names). Follow each form's own instruction unless the TA provides a unified rule.
 
 ---
 
 ## 14. Official AID427 grading-sheet mapping
 
-This maps the **actual source cover sheet's requirements** to existing project work. A mapped artifact documents work; it does **not** guarantee a particular awarded grade or prove that the teaching assistant accepted a submission.
+This section maps the two supplied cover sheets to project evidence. A mapped artifact documents work; it does **not** guarantee a particular awarded grade or prove that the teaching assistant accepted a submission.
 
-| Official grading item | Points shown on sheet | Evidence in DermAI |
+### 14.1 Phase I — 20-point base rubric
+
+| Official grading item | Points shown | Evidence in DermAI |
 |---|---:|---|
-| Problem introduction | **0** (listed) | Problem definition and motivation in report / this README |
-| Dataset description (difficult/noisy dataset) | **0** (listed) | Stage 1; source documentation, imbalance and repeated-lesion analysis |
-| Data visualization before/after reduction and clustering; data analysis/preprocessing | **2** | Stages 1, 2, 4; original vs reduced 2D and clustering figures |
-| Linear feature reduction: PCA, LDA, SVD | **1** | Stage 4 linear methods and full-CV results |
-| Nonlinear feature reduction: Kernel PCA, SNE, t-SNE, UMAP, metric/nonmetric MDS, Isomap, LLE | **6** | Stage 4 all 11 methods / figures / QA |
-| Feature selection — filter | **1** | Stage 5 ANOVA, Mutual Information, Chi-Square, Variance |
-| Feature selection — wrapper (forward/backward) | **2** | Stage 5 compact nested group-aware CV |
-| Feature selection — embedded (L1, L2, Elastic Net) | **2** | Stage 5 train-fold fitted embedded rankers |
-| Feature selection — GA and other metaheuristics | **2** | Stage 5 GA + PSO, search histories |
-| Model implementations | **1** | Stage 3 classical baselines, Stage 6 CNNs/fusion |
-| Model evaluations (80/20 split, metrics, K-fold average accuracy, confusion, over-/underfitting interpretation, related-work comparison) | **3** | Stages 2, 3, 6, 7; split audit, CV summaries, final metrics, confusion/ROC/error analysis, related work |
-| **Course base score** | **20** | Complete evidence is distributed across approved stages |
-| **Optional research paper bonus** | **+7** | **NOT YET COMPLETE**: IEEE-formatted article of **at least 15 pages**, proper figures, comparisons and interpretation |
+| Problem introduction | 0 (listed) | Problem definition and motivation |
+| Dataset description (difficult/noisy dataset) | 0 (listed) | HAM10000 source, imbalance, repeated-lesion and metadata analysis |
+| Visualization before/after reduction and clustering; data analysis/preprocessing | 2 | Stages 1, 2 and 4; original/reduced visualizations and exploratory clustering |
+| Linear reduction: PCA, LDA, SVD | 1 | Stage 4 linear methods |
+| Nonlinear reduction: Kernel PCA, SNE, t-SNE, UMAP, metric/nonmetric MDS, Isomap, LLE | 6 | Stage 4 eight nonlinear methods plus three linear methods |
+| Filter feature selection | 1 | Stage 5 ANOVA, MI, Chi-Square and Variance |
+| Wrapper feature selection | 2 | Stage 5 forward/backward selection |
+| Embedded feature selection: L1, L2, Elastic Net | 2 | Stage 5 embedded selectors |
+| GA and other metaheuristics | 2 | Stage 5 GA and PSO |
+| Model implementations | 1 | Stage 3 baselines and Stage 6 fine-tuned CNN/fusion |
+| Model evaluation, CV, confusion, ROC-AUC, errors and related work | 3 | Stages 2–7 |
+| **Phase I base** | **20** | Evidence distributed across approved stages |
+| Optional research-paper bonus | **+7** | Updated 16-page IEEE-style Phase I–II manuscript produced; final author/template/TA checks remain |
 
-The seven-point bonus accepts a comparative-analysis research paper or an article with an appropriate novel element, subject to the full sheet conditions. The generated `stage7_ieee_research_manuscript_DRAFT.md` is a starting text, **not** evidence that a 15-page IEEE submission is finished.
+### 14.2 Phase II — listed non-zero rubric items
 
----
+The visible non-zero allocations on the Phase II cover sheet sum to **15 points**:
+
+| Official grading item | Points shown | Evidence in DermAI |
+|---|---:|---|
+| Clustering: Hierarchical Agglomerative, K-Means, Fuzzy C-Means, SOM, DBSCAN | 3 | Phase II Part 1 V2; two representation tracks, assignments, metrics and tuning outputs |
+| Nonlinear reduction: Kernel PCA, SNE, t-SNE, UMAP, metric/nonmetric MDS, Isomap, LLE | 2 | Reused Phase I Stage 4 implementation and evidence; no redundant rerun |
+| Model implementation: Feedforward/Feedback MLP, RBF, LVQ, ANFIS; RBF tuning using metaheuristics | 4 | Phase II Part 3 V3.1; RBF-NN + PSO, LVQ1 + PSO, ANFIS, MLP variants and RBF-SVM reference |
+| Model evaluation: 80/20 split and evaluation metrics | 3 | Phase II V1 split record plus V3.1 nested group-CV and Part 4 OOF reconciliation; **no fresh independent V2 holdout result** |
+| Full documentation and interpretation | 3 | Comprehensive Phase I–II technical report, updated IEEE manuscript, related-work table and this README |
+| **Sum of listed non-zero Phase II items** | **15** | Final grade remains at the TA's discretion |
+
+The Phase II cover sheet lists several Phase I-style items (problem introduction, dataset, preprocessing, linear reduction, and feature selection) with zero marks in that phase's table. Their Phase I evidence is retained and not duplicated unnecessarily.
+
+### 14.3 Research-paper requirement
+
+The updated IEEE-style manuscript is a **16-page generated PDF** and includes Phase I and Phase II methodology, clustering, neural-model comparison, PSO search, evaluation, related work, interpretation and limitations. The separate related-work CSV has also been prepared. Page count alone does not guarantee the +7 bonus: the evaluator must accept the IEEE format, scientific content, source quality, figures, comparison and team authorship.
 
 ## 15. Scientific limitations and responsible use
 
@@ -992,6 +1298,12 @@ The seven-point bonus accepts a comparative-analysis research paper or an articl
 13. **No fairness assessment.** Performance by age, sex, anatomical site, skin tone or protected demographic group was not established as a validated fairness analysis.
 14. **No clinical decision support authorization.** The classifier is for educational research, not autonomous screening, triage, diagnosis, treatment choice, or substitution for a dermatologist.
 15. **External literature is not numerically commensurate.** ISIC challenge years, case counts, class definitions, partitions and reported metrics differ. Cite papers as contextual prior work rather than asserting one model beat another on different cohorts.
+16. **Phase II Part 1 includes model-assisted clustering.** Stage6 OOF-Hellinger coordinates derive from supervised classifier outputs. Clustering fit does not use `dx` targets, but the representation carries learned task information; it is not equivalent to pure unsupervised learning on raw pixels/features.
+17. **DBSCAN coverage is partial.** In the model-assisted track, 959/3,000 observations (31.97%) were labeled noise. The high non-noise Silhouette is conditional on 68.03% coverage; use the all-sample ARI/NMI and noise ratio as well.
+18. **Phase II has no fresh independent test score.** The 1,568-row Phase II V1 holdout was already inspected and excluded from V3.1; the Phase I locked 2,000-image test was never loaded for Phase II. V3.1 metrics are nested group-CV OOF estimates on 6,447 images.
+19. **Phase II model selection remains internal.** The best neural MLP's mean Macro-F1 exceeds the RBF-SVM reference by only 0.008547, and lesion-bootstrap intervals overlap. Do not claim statistically confirmed superiority.
+20. **Phase II overfitting remains material.** Feedforward MLP, feedback GRU-style MLP and RBF-SVM have large train–validation Macro-F1 gaps. ANFIS has low absolute training/validation Macro-F1 and failed to recall `df` in the pooled OOF results.
+21. **Feedback model naming is implementation-specific.** The submitted feedback model uses GRU-style recurrent hidden-state refinement over static embeddings. Do not describe it as a temporal forecasting model or assert it is identical to every classical feedback-MLP design.
 
 ---
 
@@ -1010,7 +1322,12 @@ The seven-point bonus accepts a comparative-analysis research paper or an articl
 | Stage 7 folder missing from Drive | Section 14 was never executed or did not verify | Run the authorized publication step after review; verify its final success log and 24 files |
 | Missing executed notebooks in ZIP | Colab notebooks located outside `DermAI/Phase1/` | Download executed `.ipynb` files from Colab and insert into ZIP explicitly |
 | `README.md` missing from generated ZIP | Submission builder generates its own `README_SUBMISSION.txt` | Copy this file to ZIP root or modify the builder to include it |
-| `stage7_ieee_research_manuscript_DRAFT.md` has fewer than 15 pages | It is only a Markdown draft | Typeset in IEEE format, verify actual pagination, team affiliations, references and figure layout |
+| `stage7_ieee_research_manuscript_DRAFT.md` has fewer than 15 pages | It is only a Markdown draft | Use the updated 16-page Phase I–II IEEE PDF/DOCX; still verify author list, IEEE template and TA requirements |
+| Phase II V3.1 run is interrupted | Colab runtime reset | Reopen the checkpointed V3.1 notebook with the same run tag/signature; restore only verified completed folds |
+| V3.1 checkpoint signature mismatch | Inputs, split, settings or run tag changed | Do not mix folds; start a new versioned run and retain the older candidate separately |
+| Part 4 metric differs from V3.1 summary | Fold mean and pooled OOF aggregation are different | Compare `part4_nested_cv_summary_reconciled.csv` with `part4_pooled_oof_metrics_recomputed.csv`; do not substitute one for the other |
+| DBSCAN shows a high Silhouette | Score is computed only among non-noise samples | Always report cluster count, noise count, coverage, all-sample ARI/NMI and conditional non-noise metrics |
+| Hellinger clustering appears much stronger than frozen-image clustering | Model-assisted representation contains supervised task information | Clearly label it model-assisted; keep FrozenImage_PCA50 results alongside it |
 
 ### Read-only local archive inspection
 
@@ -1037,18 +1354,30 @@ with zipfile.ZipFile(archive) as z:
 
 ## 17. Research references
 
-The following are the six references mapped in Stage 7. They play different roles; a paper about a method or another dataset **must not** be treated as a directly comparable final-test result.
+The updated IEEE manuscript contains the expanded bibliography used for the Phase I–II comparison. The following core sources identify the dataset, architectures, dimensionality-reduction methods, clustering algorithms and optimization methods used in this README. Cross-paper scores remain contextual unless datasets, labels, splits and metrics are matched.
 
-1. **Tschandl, P., Rosendahl, C., & Kittler, H. (2018).** “The HAM10000 dataset, a large collection of multi-source dermatoscopic images of common pigmented skin lesions.” *Scientific Data*, 5, 180161. https://doi.org/10.1038/sdata.2018.161 — **Dataset provenance**.
-2. **Codella, N. C. F., et al. (2019).** “Skin Lesion Analysis Toward Melanoma Detection 2018: A Challenge Hosted by the International Skin Imaging Collaboration (ISIC).” https://arxiv.org/abs/1902.03368 — **Challenge protocol/context**; not the same private split.
-3. **Esteva, A., et al. (2017).** “Dermatologist-level classification of skin cancer with deep neural networks.” *Nature*, 542, 115–118. https://doi.org/10.1038/nature21056 — **Deep-learning background**; different disease hierarchy and imagery.
-4. **Gessert, N., Nielsen, M., Shaikh, M., Werner, R., & Schlaefer, A. (2020).** “Skin lesion classification using ensembles of multi-resolution EfficientNets with meta data.” *MethodsX*, 7, 100864. https://doi.org/10.1016/j.mex.2020.100864 — **Metadata/CNN inspiration**; ISIC 2019 setting differs.
-5. **“Skin Lesion Classification Using Collective Intelligence of Multiple Neural Networks” (2022).** *Sensors*, 22(12), 4399. https://doi.org/10.3390/s22124399 — **Related multi-network decision fusion**, not a matched-test ranking.
-6. **Selvaraju, R. R., et al. (2017).** “Grad-CAM: Visual Explanations From Deep Networks via Gradient-Based Localization.” *ICCV*, 2017. https://doi.org/10.1109/ICCV.2017.74 — **Explainability method only**; not a claim that DermAI successfully ran Grad-CAM.
+1. **Tschandl, P., Rosendahl, C., & Kittler, H. (2018).** “The HAM10000 dataset, a large collection of multi-source dermatoscopic images of common pigmented skin lesions.” *Scientific Data*, 5, 180161. https://doi.org/10.1038/sdata.2018.161 — Dataset provenance.
+2. **Codella, N. C. F., et al. (2019).** “Skin Lesion Analysis Toward Melanoma Detection 2018: A Challenge Hosted by the International Skin Imaging Collaboration (ISIC).” https://arxiv.org/abs/1902.03368 — Challenge context.
+3. **Esteva, A., et al. (2017).** “Dermatologist-level classification of skin cancer with deep neural networks.” *Nature*, 542, 115–118. https://doi.org/10.1038/nature21056 — Deep-learning background; different task/data.
+4. **He, K., Zhang, X., Ren, S., & Sun, J. (2016).** “Deep residual learning for image recognition.” *Proc. IEEE CVPR*, 770–778. https://doi.org/10.1109/CVPR.2016.90 — ResNet architecture.
+5. **Tan, M., & Le, Q. V. (2019).** “EfficientNet: Rethinking model scaling for convolutional neural networks.” *Proc. ICML*, PMLR 97, 6105–6114 — EfficientNet background.
+6. **Gessert, N., et al. (2020).** “Skin lesion classification using ensembles of multi-resolution EfficientNets with meta data.” *MethodsX*, 7, 100864. https://doi.org/10.1016/j.mex.2020.100864 — Image/metadata fusion context.
+7. **van der Maaten, L., & Hinton, G. (2008).** “Visualizing data using t-SNE.” *Journal of Machine Learning Research*, 9, 2579–2605 — t-SNE.
+8. **McInnes, L., Healy, J., Saul, N., & Grossberger, J. (2018).** “UMAP: Uniform manifold approximation and projection.” *Journal of Open Source Software*, 3(29), 861. https://doi.org/10.21105/joss.00861 — UMAP.
+9. **Roweis, S. T., & Saul, L. K. (2000).** “Nonlinear dimensionality reduction by locally linear embedding.” *Science*, 290, 2323–2326. https://doi.org/10.1126/science.290.5500.2323 — LLE.
+10. **Tenenbaum, J. B., de Silva, V., & Langford, J. C. (2000).** “A global geometric framework for nonlinear dimensionality reduction.” *Science*, 290, 2319–2323. https://doi.org/10.1126/science.290.5500.2319 — Isomap.
+11. **Schölkopf, B., Smola, A., & Müller, K.-R. (1998).** “Nonlinear component analysis as a kernel eigenvalue problem.” *Neural Computation*, 10(5), 1299–1319. https://doi.org/10.1162/089976698300017467 — Kernel PCA.
+12. **Ester, M., Kriegel, H.-P., Sander, J., & Xu, X. (1996).** “A density-based algorithm for discovering clusters in large spatial databases with noise.” *Proc. KDD*, 226–231 — DBSCAN.
+13. **Kohonen, T. (2001).** *Self-Organizing Maps*, 3rd ed. Springer — SOM.
+14. **Bezdek, J. C. (1981).** *Pattern Recognition with Fuzzy Objective Function Algorithms.* Plenum Press — Fuzzy C-Means.
+15. **MacQueen, J. (1967).** “Some methods for classification and analysis of multivariate observations.” *Proc. 5th Berkeley Symposium on Mathematical Statistics and Probability*, 281–297 — K-Means.
+16. **Ward, J. H. (1963).** “Hierarchical grouping to optimize an objective function.” *Journal of the American Statistical Association*, 58(301), 236–244. https://doi.org/10.1080/01621459.1963.10500845 — Ward linkage.
+17. **Jang, J.-S. R. (1993).** “ANFIS: Adaptive-network-based fuzzy inference system.” *IEEE Transactions on Systems, Man, and Cybernetics*, 23(3), 665–685. https://doi.org/10.1109/21.256541 — ANFIS.
+18. **Kennedy, J., & Eberhart, R. (1995).** “Particle swarm optimization.” *Proc. IEEE International Conference on Neural Networks*, 1942–1948. https://doi.org/10.1109/ICNN.1995.488968 — PSO.
+19. **Tan, T. Y., Zhang, L., Neoh, S. C., & Lim, C. P. (2018).** “Intelligent skin cancer detection using enhanced particle swarm optimization.” *Knowledge-Based Systems*, 158, 118–135. https://doi.org/10.1016/j.knosys.2018.05.042 — Skin-lesion optimization context.
+20. **Talavera-Martinez, L., & Tschandl, P. (2023).** “Automated dermatoscopic pattern discovery by clustering neural network output for human-computer interaction.” *Journal of the European Academy of Dermatology and Venereology*. https://doi.org/10.1111/jdv.19234 — Clustering of neural outputs; relevant to model-assisted representations.
 
-The final IEEE bonus document must use a correctly verified, complete bibliography with consistent author/title/venue details, not merely this README list. Research-data redistribution and figure permissions should also be checked before any public release.
-
----
+The updated IEEE paper includes a fuller **33-reference** bibliography, including multimodal learning and recent skin-lesion studies. The companion `DermAI_Related_Work_Comparison.csv` contains **18 study/context rows** with dataset, method, reported evidence, DOI and comparability notes. Use the IEEE paper as the source of the complete IEEE-formatted bibliography. Verify citation metadata and access permissions before public release.
 
 ## 18. Final pre-submission audit
 
@@ -1061,8 +1390,13 @@ The final IEEE bonus document must use a correctly verified, complete bibliograp
 - [ ] The final-test sample contains **2,000** unique images and **zero** lesion-group overlap with training.
 - [ ] All **seven** per-class rows and the **7×7** confusion matrix are present.
 - [ ] Only the locked S6 model has a documented holdout score; other models' test cells are blank.
-- [ ] No new model tuning, calibration, threshold change, or repeated holdout inference occurred after the lock.
-- [ ] Development CV and held-out test results are visibly labeled as **different evidence types**.
+- [ ] No new model tuning, calibration, threshold change, or repeated Phase I holdout inference occurred after the lock.
+- [ ] Development CV and Phase I held-out test results are visibly labeled as **different evidence types**.
+- [ ] Phase II clustering tables distinguish FrozenImage_PCA50 from supervised Stage6_OOF_Hellinger model-assisted clustering.
+- [ ] DBSCAN results include its 31.97% noise ratio and 68.03% coverage in the model-assisted track.
+- [ ] Phase II mean outer-fold Macro-F1 values are distinct from pooled OOF Macro-F1 values.
+- [ ] Phase II V3.1 results are not described as an independent test evaluation.
+- [ ] The 0.008547 MLP-vs-RBF-SVM mean-fold Macro-F1 difference is not described as statistically significant.
 - [ ] The cross-stage CV table uses matched full-training folds and excludes compact-study comparisons.
 - [ ] Every figure is visually checked for labels, axis definitions, class order, readable size and correct legends.
 - [ ] All numerical claims in the final report can be traced to a CSV/JSON or an executed notebook.
@@ -1075,6 +1409,10 @@ The final IEEE bonus document must use a correctly verified, complete bibliograp
 - [ ] Stage 6 final: **7** published files in `FinalLockedTest_v1`, with model lock and final predictions.
 - [ ] Stage 5: **18** artifacts, **27/27 QA**.
 - [ ] Stage 4: **17** artifacts, **20/20 QA**.
+- [ ] Phase II Part 1 V2: clustering outputs and audit are present; its candidate/review status is stated honestly.
+- [ ] Phase II Part 3 V3.1: **17/17 QA**, 6,447 OOF images, 4,781 lesions, all six models and SHA-verified artifacts.
+- [ ] Phase II Part 4: **17/17 QA**, no retraining, OOF metrics and 500-replicate lesion bootstrap outputs present.
+- [ ] Phase II Part 2 is mapped to the original Stage 4 evidence; no duplicate method run is claimed.
 - [ ] Stage 3 approved baseline and embeddings artifacts are present where referenced.
 - [ ] Every executed notebook required for discussion is included; source-only duplicates are excluded or labeled.
 - [ ] `MANIFEST_SHA256.csv` exists, and archive-level integrity has been checked.
@@ -1087,9 +1425,13 @@ The final IEEE bonus document must use a correctly verified, complete bibliograp
 - [ ] IDs sorted, team names **typed in Arabic**, attendance signatures handwritten.
 - [ ] Actual grade and TA signature fields left for teaching staff.
 - [ ] Final technical report converted to the TA-required format, if necessary.
-- [ ] The paper is explicitly labeled **DRAFT** unless the separate IEEE two-column, **≥15-page** verification is complete.
-- [ ] Figures/tables and bibliographic entries have been inspected in any final IEEE PDF.
-- [ ] No claim is made that the course awarded 20/20 or the optional 7-point bonus; grades are for the instructor/TA to determine.
+- [ ] Updated IEEE PDF is **16 pages** and contains the Phase II clustering/neural/evaluation work; final author list, citation verification and TA acceptance remain pending.
+- [ ] Related-work comparison CSV accompanies the IEEE manuscript.
+- [ ] Figures/tables and bibliographic entries have been inspected in the final IEEE PDF.
+- [ ] Phase II 5–10 minute presentation video is recorded and included.
+- [ ] Final IEEE manuscript files are included: `DermAI_Updated_IEEE_Research_Paper_Phase_I_II.docx` and `.pdf`.
+- [ ] `DermAI_Related_Work_Comparison.csv` is included and its paper citations match the final bibliography.
+- [ ] No claim is made that the course awarded full marks or the optional research-paper bonus; grades are for the instructor/TA to determine.
 
 ---
 
@@ -1097,17 +1439,19 @@ The final IEEE bonus document must use a correctly verified, complete bibliograp
 
 ### Origin of the facts in this README
 
-- **Official AID427 Phase 1 two-page cover sheet**, including the 20-point core marking scheme, separate +7 research-paper bonus, names/IDs/signatures convention, and methods/metrics checklist.
-- **Source notebooks** for Stage 1, Stage 2 (four parts), Stage 3 (two parts), Stage 4, Stage 5, Stage 6, and Stage 7.
-- **User-supplied executed Colab text exports and review logs**, including the Stage 4/5/6/7 quality checks, matched development metrics, final locked metrics and Stage 7 top confusion directions.
-- **Published final metric values provided from `stage6_final_test_metrics.json`**, rather than fabricated estimates.
-- Original HAM10000 and related-work primary references as linked above.
+- **Official AID427 Phase I and Phase II cover-sheet requirements**, including the Phase I 20-point base + optional 7-point research paper and the listed Phase II item allocations.
+- **Phase I source notebooks and stage audits** for Stages 1–7, plus the 30-page comprehensive Phase I–II technical report.
+- **Phase II Part 1 V2 clustering archive**, including both representation tracks, metrics, tuning records, assignments and configuration/audit.
+- **Phase II Part 3 V3.1 checkpointed archive**, including nested grouped CV, OOF predictions, per-class results, PSO histories, and 17/17 QA.
+- **Phase II Part 4 evaluation archive**, which recomputes metrics from OOF predictions and records 17/17 QA without retraining.
+- **Updated 16-page IEEE-style Phase I–II paper** and the separate related-work comparison CSV.
+- Original HAM10000 and method references listed above.
 
 ### What was not independently accessible when this README was authored
 
-The live Google Drive contents themselves were **not mounted into the authoring environment**. File paths and publication claims derive from the supplied notebook code and execution logs. Therefore this README **does not claim** to have re-hashed the current Drive files. Run the above verification and inspect the actual ZIP before submission.
+The live Google Drive tree was not mounted as a filesystem during this README update. The Phase II Part 1 Drive inventory was confirmed by the user from Colab; the V3.1 checkpoint location is recorded in its configuration. The uploaded ZIP archives and their manifests were inspected locally, but this README does **not** claim a new end-to-end re-hash of every current Drive directory. Re-run the read-only verification against the actual Drive files before packaging.
 
-The last inspected Stage 7 text export ended with **`STAGE7 Drive publication DISABLED`**. Later publication may have been completed, but it requires a fresh success log or verified file inventory; update the submission-status line when that proof exists. Likewise, actual stage-specific notebook execution outputs must be included separately if requested by the evaluator.
+The last reviewed Phase I Stage 7 export showed **`STAGE7 Drive publication DISABLED`**; the local Stage 7 QA result is 32/32, but a separate Drive publication success log or file inventory is still required. Phase II Part 1, Part 3 V3.1, and Part 4 also retain candidate/review statuses in their audits. Do not convert QA success into a claim of formal publication or TA approval. Actual executed notebooks with visible outputs must be included separately when requested by the evaluator.
 
 ### Change-control rule
 
@@ -1115,6 +1459,21 @@ The last inspected Stage 7 text export ended with **`STAGE7 Drive publication DI
 - Do not change hashes without tracing and documenting why an artifact was regenerated.
 - Do not overwrite upstream approved stage files.
 - When making documentation-only fixes, record the revision separately from the model results.
-- Never turn the already-opened final holdout into a repeated model-selection resource.
+- Never turn the already-opened Phase I final test or the previously inspected Phase II V1 20% holdout into a repeated model-selection resource.
+- Keep Phase II mean-fold CV, pooled OOF, historical Phase I CV and historical Phase I final-test metrics in separately labeled tables.
+- Keep the model-assisted Hellinger clustering track distinct from the frozen-image unsupervised reference track.
+- Preserve the original Phase II V1/V2 and V3.1 candidate artifacts; document refinements as new versions rather than silently overwriting prior results.
+
+### Current companion document files
+
+The latest generated documents associated with this README are:
+
+- `DermAI_Comprehensive_Technical_Report_Phase_I_II.docx`
+- `DermAI_Comprehensive_Technical_Report_Phase_I_II.pdf`
+- `DermAI_Updated_IEEE_Research_Paper_Phase_I_II.docx`
+- `DermAI_Updated_IEEE_Research_Paper_Phase_I_II.pdf`
+- `DermAI_Related_Work_Comparison.csv`
+
+The 16-page IEEE PDF is the current expanded manuscript. The 30-page technical report is the implementation/marking evidence document. They serve different purposes and should remain separate.
 
 **End of project README.**
